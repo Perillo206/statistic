@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Chi-Square Test of Independence for a Bivariate Dataset (X, F)</title>
+<style>
+:root{--ac:#0b5cad;--bd:#d6dbe1;--mut:#5b6470;--or:#d9480f;--gr:#2b8a3e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#1a1a1a;font:16px/1.6 Georgia,'Times New Roman',serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:.2em 0}h3{font-size:1rem;margin:14px 0 6px;color:var(--ac)}
+.sub,.note{color:var(--mut)}.note{font-size:.88rem}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}nav a{padding:5px 12px;border:1px solid var(--ac);border-radius:99px;color:var(--ac);text-decoration:none;font-size:.88rem}
+section{border:1px solid var(--bd);border-radius:10px;margin-bottom:22px;overflow:hidden}
+section>header{background:var(--ac);color:#fff;padding:9px 16px;font-weight:bold}section>div{padding:16px}
+input,select,textarea{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:#1a1a1a}
+textarea{width:100%;box-sizing:border-box;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem}
+button{padding:7px 14px;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:#fff;font:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:3px}label.inl{flex-direction:row;align-items:center;gap:6px}
+.eq{background:#eaf2fb;border-radius:8px;padding:10px 14px;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;overflow-x:auto;line-height:1.8}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+svg{width:100%;height:auto;display:block;border:1px solid #eef0f3;border-radius:6px}
+.t{fill:#5b6470;font:9px ui-monospace,monospace}.tt{fill:#1a1a1a;font:bold 10px ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{border:1px solid var(--bd);padding:5px 8px;text-align:right}th{color:var(--mut);background:#f7f9fb}td:first-child,th:first-child{text-align:left;font-weight:bold}.sc{overflow-x:auto}
+tr.tot td,td.tot{background:#f0f4f8;font-weight:bold}
+.out{background:#eaf2fb;border-radius:8px;padding:10px 14px;margin:8px 0}.err{color:#c92a2a;font-weight:bold}
+.verdict{border-left:5px solid var(--or);background:#fff4ec;padding:10px 14px;margin:10px 0;border-radius:6px}.verdict.ok{border-color:var(--gr);background:#eef9f0}
+</style></head><body><main>
+<h1>Chi-Square Test of Independence for a Bivariate Dataset (X, F)</h1>
+<p class="sub">Contingency table, marginal and conditional frequencies, expected frequencies under independence, χ² statistic, p-value (optional part), and interpretation. Paste any dataset or use one of the examples.</p>
+<nav><a href="#s1">1. Theory</a><a href="#s2">2. Data</a><a href="#s3">3. Contingency table</a><a href="#s4">4. Conditional frequencies</a><a href="#s5">5. Expected frequencies</a><a href="#s6">6. χ² and p-value</a><a href="#s7">7. Interpretation</a></nav>
+
+<section id="s1"><header>1. Independence: the theoretical concepts</header><div>
+<p><b>Probability.</b> Two events A and B are independent when knowing one does not change the probability of the other:</p>
+<div class="eq">P(A ∩ B) = P(A)·P(B) &nbsp;⇔&nbsp; P(A | B) = P(A) (if P(B) &gt; 0)</div>
+<p>For two categorical random variables X (r categories) and F (c categories), independence means that <b>every</b> cell of the joint distribution factorises into its marginals:</p>
+<div class="eq">P(X = x<sub>i</sub>, F = f<sub>j</sub>) = P(X = x<sub>i</sub>)·P(F = f<sub>j</sub>) &nbsp;for all i, j &nbsp;⇔&nbsp; P(F = f<sub>j</sub> | X = x<sub>i</sub>) does not depend on i</div>
+<p><b>Statistics.</b> In a sample of size N with counts n<sub>ij</sub>, row totals n<sub>i·</sub> and column totals n<sub>·j</sub>, the marginal relative frequencies are f<sub>i·</sub> = n<sub>i·</sub>/N and f<sub>·j</sub> = n<sub>·j</sub>/N, and the conditional ones are n<sub>ij</sub>/n<sub>i·</sub> (F given X) and n<sub>ij</sub>/n<sub>·j</sub> (X given F). Under independence the expected counts are</p>
+<div class="eq">E<sub>ij</sub> = n<sub>i·</sub>·n<sub>·j</sub> / N</div>
+<p>and the <b>Pearson χ² statistic</b> measures the distance between observed and expected counts:</p>
+<div class="eq">χ² = Σ<sub>i,j</sub> (O<sub>ij</sub> − E<sub>ij</sub>)² / E<sub>ij</sub>, &nbsp;df = (r − 1)(c − 1)</div>
+<p>H<sub>0</sub>: X and F are independent; H<sub>1</sub>: they are dependent. If H<sub>0</sub> holds and the expected counts are not too small (rule of thumb: all E<sub>ij</sub> ≥ 1 and at least 80% ≥ 5), χ² is approximately χ²(df). The <b>p-value</b> is P(χ²(df) ≥ χ²<sub>obs</sub>) = Q(df/2, χ²<sub>obs</sub>/2) with Q the regularised upper incomplete gamma function. We reject H<sub>0</sub> when p &lt; α. As an effect size we report Cramér's V = √(χ² / (N·min(r−1, c−1))), between 0 (no association) and 1.</p></div></section>
+
+<section id="s2"><header>2. The dataset</header><div>
+<div class="row"><label>Example dataset<select id="ds"><option value="hair">Hair colour × eye colour (n = 592)</option><option value="titanic">Titanic: class × survival (n = 2201)</option><option value="indep">Device × plan (synthetic, n = 300)</option><option value="custom">Custom (use the box below)</option></select></label>
+<label>Input format<select id="mode"><option value="raw">Raw observations: one pair “X,F” per line</option><option value="table">Contingency table (labels + counts)</option></select></label>
+<label class="inl"><input type="checkbox" id="hdr" checked> first line is a header</label>
+<label>Significance level α<select id="alpha"><option>0.10</option><option selected>0.05</option><option>0.01</option></select></label><button id="go">Analyse</button></div>
+<textarea id="data" spellcheck="false"></textarea>
+<p class="note">Raw format: commas, semicolons or tabs separate the two values (X first, F second); the header gives the variable names. Table format: first line = column labels (the first cell is ignored), following lines = row label then counts. The table is built programmatically from the pairs.</p>
+<div id="msg"></div></div></section>
+
+<section id="s3"><header>3. Contingency table, joint and marginal frequencies</header><div>
+<h3>Observed counts n<sub>ij</sub> with marginal totals</h3><div class="sc" id="t1"></div>
+<h3>Relative frequencies f<sub>ij</sub> = n<sub>ij</sub>/N with marginal frequencies f<sub>i·</sub>, f<sub>·j</sub></h3><div class="sc" id="t2"></div></div></section>
+
+<section id="s4"><header>4. Conditional frequencies</header><div>
+<p class="note">If X and F were independent, every row profile would equal the marginal profile in the last row (and every column profile the last column). The charts make the departures visible.</p>
+<h3>F given X: n<sub>ij</sub>/n<sub>i·</sub></h3><div class="g2"><div class="sc" id="t3"></div><div id="c3"></div></div>
+<h3>X given F: n<sub>ij</sub>/n<sub>·j</sub></h3><div class="g2"><div class="sc" id="t4"></div><div id="c4"></div></div></div></section>
+
+<section id="s5"><header>5. Expected frequencies under independence</header><div>
+<h3>Expected counts E<sub>ij</sub> = n<sub>i·</sub>·n<sub>·j</sub>/N</h3><div class="sc" id="t5"></div>
+<h3>Observed vs expected</h3><div id="c5"></div>
+<h3>Cell contributions (O − E)²/E</h3><div class="sc" id="t6"></div></div></section>
+
+<section id="s6"><header>6. χ² statistic and p-value (optional part)</header><div>
+<div class="sc" id="t7"></div>
+<div class="g2"><div><h3>χ² distribution under H<sub>0</sub></h3><div id="c6"></div></div><div><h3>Monte Carlo check (permutation test)</h3><div id="c7"></div></div></div>
+<p class="note" id="n6"></p>
+<h3>Adjusted standardised residuals (O − E) / √(E(1 − n<sub>i·</sub>/N)(1 − n<sub>·j</sub>/N)) — approximately N(0, 1) under H<sub>0</sub></h3><div class="sc" id="t8"></div>
+<p class="note">Red cells: more observations than expected; blue cells: fewer. |residual| &gt; 2 marks a cell that departs noticeably from independence; |residual| &gt; 3 marks a strong departure.</p></div></section>
+
+<section id="s7"><header>7. Interpretation and conclusions</header><div id="concl"></div>
+<div style="padding:0 16px 16px"><h3>Statistical association is not causality</h3>
+<ul><li><b>What the test says.</b> A significant χ² only tells us that the two variables are <i>associated</i> in the sample: the joint distribution does not factorise. The relation is symmetric (swapping X and F gives the same χ²), so it carries no direction.</li>
+<li><b>What it does not say.</b> Causation requires more: a mechanism, temporal order and the exclusion of alternative explanations. An association can arise because X causes F, F causes X (reverse causality), a third variable Z drives both (confounding), or by selection or chance.</li>
+<li><b>Confounding and Simpson's paradox.</b> An association seen in the pooled table can vanish or even reverse once we stratify by a third variable. Only randomised experiments, or careful causal modelling with measured confounders, support causal claims.</li>
+<li><b>Size and significance.</b> With a large N tiny departures become “significant”, so Cramér's V (the strength of association) should be reported next to the p-value. Conversely, failing to reject H<sub>0</sub> does not prove independence: it may reflect low power.</li>
+<li><b>Assumptions.</b> The χ² approximation needs independent observations and adequate expected counts; for small counts, an exact or permutation test is preferable (the Monte Carlo check above).</li></ul>
+<p class="note" id="dsnote"></p></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const nice=r=>{const e=10**Math.floor(Math.log10(r||1)),f=r/e;return(f<1.5?1:f<3?2:f<7?5:10)*e};
+const fm=v=>(Math.abs(v)>=10000||(v!==0&&Math.abs(v)<.001))?v.toExponential(0):+v.toPrecision(3)+'';
+let uid=0;
+function frame(W,H,x0,x1,y0,y1,o){const id='c'+(uid++),L=o.L||44,Rm=10,T=o.T||22,B=o.B||30;const sx=v=>L+(v-x0)/(x1-x0)*(W-L-Rm),sy=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
+ let g=`<defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${W-L-Rm}" height="${H-B-T}"/></clipPath></defs><rect x="${L}" y="${T}" width="${W-L-Rm}" height="${H-B-T}" fill="none" stroke="#c9ced6"/>`;
+ const tk=(lo,hi)=>{const r=[],st=nice((hi-lo)/4);for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)r.push(+v.toFixed(10));return r};
+ tk(x0,x1).forEach(v=>g+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H-B}" stroke="#eef0f3"/><text class="t" x="${sx(v)}" y="${H-B+11}" text-anchor="middle">${fm(v)}</text>`);
+ tk(y0,y1).forEach(v=>g+=`<line y1="${sy(v)}" y2="${sy(v)}" x1="${L}" x2="${W-Rm}" stroke="#eef0f3"/><text class="t" x="${L-4}" y="${sy(v)+3}" text-anchor="end">${fm(v)}</text>`);
+ g+=`<text class="t" x="${(L+W-Rm)/2}" y="${H-3}" text-anchor="middle">${o.xlab||''}</text><text class="tt" x="${L}" y="12">${o.title||''}</text>`;return{sx,sy,g,cp:id,W,H}}
+const wrap=(F,b,e='')=>`<svg viewBox="0 0 ${F.W} ${F.H}">${F.g}<g clip-path="url(#${F.cp})">${b}</g>${e}</svg>`;
+
+// ---- special functions ----
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c){y++;s+=k/y}return -t+Math.log(2.5066282746310005*s/x)}
+function gser(a,x){let ap=a,sum=1/a,del=sum;for(let n=0;n<1000;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-16)break}return sum*Math.exp(-x+a*Math.log(x)-lgam(a))}
+function gcf(a,x){let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-16)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const Qg=(a,x)=>x<=0?1:x<a+1?1-gser(a,x):gcf(a,x);
+const chiSF=(x,k)=>Qg(k/2,x/2);
+function chiCrit(a,k){let lo=0,hi=k+10*Math.sqrt(2*k)+50;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(chiSF(m,k)>a)lo=m;else hi=m}return(lo+hi)/2}
+const chiPdf=(x,k)=>x<=0?(k===2?.5:k<2?Infinity:0):Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-lgam(k/2));
+const pf=p=>p<1e-300?'< 1e-300':p<1e-4?p.toExponential(2):p.toFixed(4);
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ---- datasets ----
+const DS={hair:{h:'Hair,Eye',rows:['Black','Blond','Brown','Red'],cols:['Blue','Brown','Green','Hazel'],O:[[20,68,5,15],[94,7,16,10],[84,119,29,54],[17,26,14,14]],note:'Hair × eye colour: strongly associated, but hair colour does not “cause” eye colour; both depend on ancestry and genetics.'},
+titanic:{h:'Class,Survived',rows:['Crew','First','Second','Third'],cols:['No','Yes'],O:[[673,212],[122,203],[167,118],[528,178]],note:'Titanic: ticket class and survival are associated, but class is not the whole story: sex, age and cabin location are confounders (for example, women and children were prioritised and travelled more often in the upper classes).'},
+indep:{h:'Device,Plan',rows:['Desktop','Mobile','Tablet'],cols:['Free','Pro'],O:[[70,50],[97,63],[13,7]],note:'Synthetic table close to independence: here the proportion of Pro plans is about the same on every device.'}};
+function load(){const k=$('ds').value;if(k==='custom')return;const d=DS[k],R=rng(5),rows=[];d.rows.forEach((r,i)=>d.cols.forEach((c,j)=>{for(let n=0;n<d.O[i][j];n++)rows.push(r+','+c)}));
+ for(let i=rows.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]}
+ $('mode').value='raw';$('hdr').checked=true;$('data').value=d.h+'\n'+rows.join('\n');analyze()}
+
+// ---- parsing and table construction ----
+const sp=l=>l.split(/[,;\t]/).map(s=>s.trim());
+function cats(a){const u=[...new Set(a)];return u.every(v=>v!==''&&!isNaN(v))?u.sort((x,y)=>x-y):u.sort((x,y)=>x.localeCompare(y))}
+function parse(){const lines=$('data').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ if($('mode').value==='raw'){let names=['X','F'],L=lines;if($('hdr').checked&&L.length){const h=sp(L[0]);names=[h[0]||'X',h[1]||'F'];L=L.slice(1)}
+  const xs=[],fs=[];for(const l of L){const p=sp(l);if(p.length>=2&&p[0]!==''&&p[1]!==''){xs.push(p[0]);fs.push(p[1])}}
+  if(xs.length<2)throw new Error('Need at least two (X, F) observations.');
+  const xl=cats(xs),fl=cats(fs);if(xl.length>40||fl.length>40)throw new Error('Too many categories (max 40 per variable): bin continuous variables first.');
+  const xi=new Map(xl.map((v,i)=>[v,i])),fi=new Map(fl.map((v,i)=>[v,i])),O=xl.map(()=>fl.map(()=>0));xs.forEach((x,i)=>O[xi.get(x)][fi.get(fs[i])]++);return{names,xl,fl,O}}
+ if(lines.length<3)throw new Error('The table needs a header line and at least two rows.');
+ const h=sp(lines[0]),fl=h.slice(1),xl=[],O=[];for(const l of lines.slice(1)){const p=sp(l);xl.push(p[0]);O.push(fl.map((_,j)=>{const v=+p[j+1];if(!(v>=0))throw new Error('Counts must be non-negative numbers (row “'+p[0]+'”).');return v}))}
+ return{names:['X','F'],xl,fl,O}}
+function compute(T){const r=T.xl.length,c=T.fl.length,rt=T.O.map(R=>R.reduce((a,b)=>a+b,0)),ct=T.fl.map((_,j)=>T.O.reduce((a,R)=>a+R[j],0)),N=rt.reduce((a,b)=>a+b,0);
+ if(r<2||c<2)throw new Error('Both variables need at least two categories.');if(rt.some(v=>v===0)||ct.some(v=>v===0))throw new Error('A row or column total is zero.');
+ const E=T.O.map((R,i)=>R.map((_,j)=>rt[i]*ct[j]/N)),part=T.O.map((R,i)=>R.map((o,j)=>(o-E[i][j])**2/E[i][j])),chi=part.flat().reduce((a,b)=>a+b,0),df=(r-1)*(c-1);
+ const adj=T.O.map((R,i)=>R.map((o,j)=>(o-E[i][j])/Math.sqrt(E[i][j]*(1-rt[i]/N)*(1-ct[j]/N))));
+ const G=2*T.O.flat().reduce((a,o,k)=>a+(o>0?o*Math.log(o/E.flat()[k]):0),0),yates=(r===2&&c===2)?T.O.reduce((a,R,i)=>a+R.reduce((s,o,j)=>s+Math.max(0,Math.abs(o-E[i][j])-.5)**2/E[i][j],0),0):null;
+ const Emin=Math.min(...E.flat()),low5=E.flat().filter(v=>v<5).length/(r*c),V=Math.sqrt(chi/(N*Math.min(r-1,c-1)));
+ return{...T,r,c,rt,ct,N,E,part,chi,df,adj,G,yates,Emin,low5,V}}
+
+const f3=v=>v.toFixed(3),f2=v=>v.toFixed(2);
+function tbl(T,head,body,extraCol,extraRow){let h=`<table><tr><th>${head}</th>${T.fl.map(f=>`<th>${f}</th>`).join('')}${extraCol?`<th>${extraCol[0]}</th>`:''}</tr>`;
+ T.xl.forEach((x,i)=>h+=`<tr><td>${x}</td>${body(i).map(v=>`<td>${v}</td>`).join('')}${extraCol?`<td class="tot">${extraCol[1](i)}</td>`:''}</tr>`);
+ if(extraRow)h+=`<tr class="tot"><td>${extraRow[0]}</td>${T.fl.map((_,j)=>`<td>${extraRow[1](j)}</td>`).join('')}${extraCol?`<td>${extraRow[2]}</td>`:''}</tr>`;return h+'</table>'}
+const PAL=['#1c6dd0','#d9480f','#2b8a3e','#7048e8','#c2255c','#e67700','#0c8599','#495057'];
+function stacked(rowsL,cats,P,title){const W=520,rh=24,H=40+rowsL.length*rh+20+Math.ceil(cats.length/4)*14;let s=`<text class="tt" x="0" y="12">${title}</text>`;
+ rowsL.forEach((lab,i)=>{const y=24+i*rh;s+=`<text class="t" x="76" y="${y+14}" text-anchor="end">${lab.slice(0,12)}</text>`;let x=82;P[i].forEach((p,j)=>{const w=p*(W-92);s+=`<rect x="${x}" y="${y}" width="${w}" height="${rh-4}" fill="${PAL[j%8]}" opacity="${i===rowsL.length-1?.55:1}"/>`;if(w>34)s+=`<text x="${x+w/2}" y="${y+13}" text-anchor="middle" style="fill:#fff;font:9px ui-monospace,monospace">${(100*p).toFixed(0)}%</text>`;x+=w})});
+ cats.forEach((c,j)=>s+=`<rect x="${82+(j%4)*110}" y="${40+rowsL.length*rh+Math.floor(j/4)*14}" width="9" height="9" fill="${PAL[j%8]}"/><text class="t" x="${94+(j%4)*110}" y="${48+rowsL.length*rh+Math.floor(j/4)*14}">${c.slice(0,13)}</text>`);
+ return`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+function ovse(T){const cells=T.r*T.c;if(cells>24)return'<p class="note">Too many cells for the bar chart (more than 24): see the residual table below.</p>';
+ const W=560,H=250,L=44,B=64,mx=Math.max(...T.O.flat(),...T.E.flat())*1.1,bw=(W-L-10)/cells;let s=`<text class="tt" x="${L}" y="12">Observed (blue) vs expected under independence (orange)</text>`;
+ for(let k=0;k<5;k++){const v=mx*k/4,y=H-B-(v/mx)*(H-B-22);s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text class="t" x="${L-4}" y="${y+3}" text-anchor="end">${fm(v)}</text>`}
+ let k=0;T.xl.forEach((x,i)=>T.fl.forEach((f,j)=>{const xo=L+k*bw,ho=T.O[i][j]/mx*(H-B-22),he=T.E[i][j]/mx*(H-B-22);s+=`<rect x="${xo+2}" y="${H-B-ho}" width="${bw/2-2}" height="${ho}" fill="#1c6dd0"/><rect x="${xo+bw/2}" y="${H-B-he}" width="${bw/2-2}" height="${he}" fill="#d9480f"/><text class="t" transform="translate(${xo+bw/2},${H-B+8}) rotate(45)">${(x+'/'+f).slice(0,14)}</text>`;k++}));
+ return`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+function heat(v){const a=Math.min(1,Math.abs(v)/4);return v>=0?`rgba(201,42,42,${a})`:`rgba(28,109,208,${a})`}
+
+function analyze(){const m=$('msg');m.innerHTML='';let T;try{T=compute(parse())}catch(e){m.innerHTML=`<p class="err">${e.message}</p>`;return}
+ const {names,xl,fl,O,r,c,rt,ct,N,E,part,chi,df,adj,G,yates,Emin,low5,V}=T,alpha=+$('alpha').value,[nx,nf]=names;
+ const mg=j=>ct[j]/N;
+ $('t1').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>O[i],['Total n<sub>i·</sub>',i=>rt[i]],['Total n<sub>·j</sub>',j=>ct[j],N]);
+ $('t2').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>O[i].map(o=>f3(o/N)),['f<sub>i·</sub>',i=>f3(rt[i]/N)],['f<sub>·j</sub>',j=>f3(ct[j]/N),'1.000']);
+ $('t3').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>O[i].map(o=>f3(o/rt[i])),['Sum',()=>'1.000'],['Marginal f<sub>·j</sub>',j=>f3(mg(j)),'1.000']);
+ $('c3').innerHTML=stacked([...xl,'All (marginal)'],fl,[...O.map((R,i)=>R.map(o=>o/rt[i])),fl.map((_,j)=>mg(j))],`Distribution of ${nf} within each ${nx} level`);
+ $('t4').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>O[i].map((o,j)=>f3(o/ct[j])),['Marginal f<sub>i·</sub>',i=>f3(rt[i]/N)],['Sum',()=>'1.000','1.000']);
+ const colP=fl.map((_,j)=>xl.map((_,i)=>O[i][j]/ct[j]));
+ $('c4').innerHTML=stacked([...fl,'All (marginal)'],xl,[...colP,xl.map((_,i)=>rt[i]/N)],`Distribution of ${nx} within each ${nf} level`);
+ $('t5').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>E[i].map(f2),['Total',i=>f2(rt[i])],['Total',j=>f2(ct[j]),f2(N)]);
+ $('c5').innerHTML=ovse(T);
+ $('t6').innerHTML=tbl(T,`${nx} \\ ${nf}`,i=>part[i].map(f3),['Row sum',i=>f3(part[i].reduce((a,b)=>a+b,0))],['Column sum',j=>f3(part.reduce((a,R)=>a+R[j],0)),f3(chi)]);
+ const p=chiSF(chi,df),crit=chiCrit(alpha,df),pG=chiSF(G,df),dfm=Math.min(r-1,c-1),lvl=V<.1/Math.sqrt(dfm)?'negligible':V<.3/Math.sqrt(dfm)?'small':V<.5/Math.sqrt(dfm)?'medium':'large';
+ $('t7').innerHTML=`<table><tr><th>Quantity</th><th>Value</th></tr><tr><td>N, table size</td><td>${N}, ${r} × ${c}</td></tr><tr><td>χ² statistic Σ(O−E)²/E</td><td><b>${chi.toFixed(4)}</b></td></tr><tr><td>Degrees of freedom (r−1)(c−1)</td><td>${df}</td></tr><tr><td>Critical value χ²<sub>${1-alpha}</sub>(${df}) at α = ${alpha}</td><td>${crit.toFixed(4)}</td></tr><tr><td><b>p-value</b> P(χ²(${df}) ≥ χ²<sub>obs</sub>)</td><td><b>${pf(p)}</b></td></tr><tr><td>Decision at α = ${alpha}</td><td><b>${p<alpha?'reject H₀ (dependent)':'do not reject H₀'}</b></td></tr><tr><td>Cramér's V (effect size)</td><td>${V.toFixed(4)} (${lvl})</td></tr><tr><td>Likelihood-ratio G², p-value</td><td>${G.toFixed(4)}, ${pf(pG)}</td></tr>${yates!==null?`<tr><td>Yates-corrected χ² (2×2), p-value</td><td>${yates.toFixed(4)}, ${pf(chiSF(yates,1))}</td></tr>`:''}<tr><td>Smallest expected count; cells with E &lt; 5</td><td>${Emin.toFixed(2)}; ${(100*low5).toFixed(0)}%</td></tr></table>`;
+ // chi-square curve
+ const xmax=Math.max(crit*1.8,chi*1.12,df+4*Math.sqrt(2*df)),pts=Array.from({length:301},(_,i)=>{const x=xmax*i/300;return[x,Math.min(chiPdf(x,df),df<=2?chiPdf(df<2?.05:0,df)||1:9)]}),ym=Math.max(...pts.slice(3).map(q=>q[1]))*1.1;
+ const F=frame(460,250,0,xmax,0,ym,{L:38,xlab:'χ²',title:`Density of χ²(${df}); rejection region (α = ${alpha}) shaded`});
+ const sh=pts.filter(q=>q[0]>=crit);let b=`<polygon points="${F.sx(crit)},${F.sy(0)} ${sh.map(q=>F.sx(q[0])+','+F.sy(Math.min(q[1],ym))).join(' ')} ${F.sx(xmax)},${F.sy(0)}" fill="#d9480f" opacity=".3"/><polyline fill="none" stroke="#1c6dd0" stroke-width="2" points="${pts.map(q=>F.sx(q[0])+','+F.sy(Math.min(q[1],ym))).join(' ')}"/><line x1="${F.sx(chi)}" x2="${F.sx(chi)}" y1="${F.sy(0)}" y2="${F.sy(ym)}" stroke="#2b8a3e" stroke-width="2"/>`;
+ $('c6').innerHTML=wrap(F,b,`<text class="t" x="${Math.min(F.sx(chi)+4,F.W-95)}" y="34" style="fill:#2b8a3e">observed χ² = ${chi.toFixed(2)}</text><text class="t" x="${F.sx(crit)+3}" y="48" style="fill:#d9480f">critical ${crit.toFixed(2)}</text>`);
+ // permutation
+ const integer=O.flat().every(v=>Number.isInteger(v));let pp=null,Bp=0;
+ if(integer&&N<=40000){const B=N<=5000?2000:500,R=rng(99),xi=[],fi=[];O.forEach((Rw,i)=>Rw.forEach((o,j)=>{for(let k=0;k<o;k++){xi.push(i);fi.push(j)}}));const cnt=new Int32Array(r*c),res=[];
+  for(let q=0;q<B;q++){for(let i=N-1;i>0;i--){const j=Math.floor(R()*(i+1)),t=fi[i];fi[i]=fi[j];fi[j]=t}cnt.fill(0);for(let k=0;k<N;k++)cnt[xi[k]*c+fi[k]]++;let s=0;for(let i=0;i<r;i++)for(let j=0;j<c;j++){const e=rt[i]*ct[j]/N,d=cnt[i*c+j]-e;s+=d*d/e}res.push(s)}
+  pp=(1+res.filter(v=>v>=chi-1e-9).length)/(B+1);Bp=B;const sorted=[...res].sort((a,b)=>a-b),hi=Math.max(sorted[Math.floor(.999*B)]*1.25,df+4*Math.sqrt(2*df)),bins=30,bw=hi/bins,cn=Array(bins).fill(0);res.forEach(v=>{if(v<hi)cn[Math.floor(v/bw)]++});
+  const d=cn.map(k=>k/(B*bw)),ym2=Math.max(...d,...Array.from({length:50},(_,i)=>Math.min(chiPdf(hi*(i+1)/50,df),9)))*1.1,F2=frame(460,250,0,hi,0,ym2,{L:38,xlab:'χ² under random relabelling',title:`${B} permutations of ${nf}`});
+  let b2=d.map((v,i)=>`<rect x="${F2.sx(i*bw)}" y="${F2.sy(v)}" width="${F2.sx(bw)-F2.sx(0)-1}" height="${F2.sy(0)-F2.sy(v)}" fill="#7048e8" opacity=".45"/>`).join('')+`<polyline fill="none" stroke="#1c6dd0" stroke-width="2" points="${Array.from({length:101},(_,i)=>{const x=hi*i/100;return F2.sx(x)+','+F2.sy(Math.min(chiPdf(x,df),ym2))}).join(' ')}"/>`;
+  const ox=Math.min(chi,hi);b2+=`<line x1="${F2.sx(ox)}" x2="${F2.sx(ox)}" y1="${F2.sy(0)}" y2="${F2.sy(ym2)}" stroke="#2b8a3e" stroke-width="2"/>`;
+  $('c7').innerHTML=wrap(F2,b2,`<text class="t" x="${F2.W-185}" y="34" style="fill:#2b8a3e">${chi>hi?'observed χ² = '+chi.toFixed(1)+' is beyond the right edge':'observed χ² = '+chi.toFixed(2)}</text>`);
+  $('n6').textContent=`Permutation p-value = ${pp<1/(B+1)+1e-12?'< '+(1/(B+1)).toFixed(4):pp.toFixed(4)} (${B} random relabellings of F; smallest possible value 1/${B+1}). Blue curve: χ²(${df}) density, which approximates the permutation histogram well when expected counts are adequate.`}
+ else{$('c7').innerHTML='<p class="note">Permutation check skipped (non-integer counts or N &gt; 40,000).</p>';$('n6').textContent=''}
+ // residuals
+ $('t8').innerHTML=`<table><tr><th>${nx} \\ ${nf}</th>${fl.map(f=>`<th>${f}</th>`).join('')}</tr>${xl.map((x,i)=>`<tr><td>${x}</td>${adj[i].map(v=>`<td style="background:${heat(v)};color:${Math.abs(v)>2.5?'#fff':'#1a1a1a'}">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</table>`;
+ // interpretation
+ let big=[];xl.forEach((x,i)=>fl.forEach((f,j)=>big.push([Math.abs(adj[i][j]),`${nx} = ${x} with ${nf} = ${f}`,adj[i][j]])));big.sort((a,b)=>b[0]-a[0]);
+ const top=big.slice(0,2).filter(q=>q[0]>2).map(q=>`${q[1]} (${q[2]>0?'more':'fewer'} cases than expected, residual ${q[2].toFixed(1)})`);
+ const dep=p<alpha;
+ $('concl').innerHTML=`<div class="verdict ${dep?'':'ok'}"><b>${dep?'The variables are statistically dependent.':'No evidence of dependence.'}</b> χ²(${df}) = ${chi.toFixed(2)}, p ${p<1e-300?'< 1e-300':'= '+pf(p)}, ${dep?'below':'not below'} α = ${alpha} (critical value ${crit.toFixed(2)}). ${dep?`We reject H₀: the distribution of ${nf} differs across the levels of ${nx}.`:`We cannot reject H₀: the observed counts are compatible with independence, but this does not prove it.`}</div>
+ <p><b>Strength.</b> Cramér's V = ${V.toFixed(3)}, a ${lvl} association${N>1000&&V<.1?' (note that with a large N even a negligible association can be significant)':''}.${top.length?` <b>Where the dependence comes from:</b> ${top.join('; ')}.`:''}</p>
+ <p><b>Validity.</b> ${Emin>=5?'All expected counts are at least 5, so the χ² approximation is reliable.':(low5<=.2&&Emin>=1)?`${(100*low5).toFixed(0)}% of the cells have expected counts below 5 (the rule of thumb allows up to 20%), so the approximation is acceptable.`:'Some expected counts are small, so the χ² approximation may be unreliable; rely on the permutation p-value.'}${pp!==null?` The permutation test gives p ${pp<1/(Bp+1)+1e-9?'≈ 0 (the smallest value the simulation can show)':'= '+pp.toFixed(4)}, ${(pp<alpha)===dep?'consistent':'different'} with the asymptotic decision.`:''}</p>
+ <p><b>Conditional view.</b> ${dep?'The row profiles in section 4 differ from the marginal profile, which is what dependence means.':'The row profiles in section 4 are close to the marginal profile, as expected under independence.'}</p>`;
+ const k=$('ds').value;$('dsnote').textContent=(DS[k]&&$('data').value.startsWith(DS[k].h))?'This dataset: '+DS[k].note:'';
+}
+$('go').onclick=analyze;$('ds').onchange=load;$('alpha').onchange=analyze;load();
+</script></main></body></html>
